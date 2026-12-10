@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,20 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders submitted yet',
+      statusSubmitted: 'Submitted',
+      table: {
+        orderNumber: 'Order Number',
+        submittedDate: 'Submitted',
+        items: 'Items',
+        totalCost: 'Total Cost',
+        leadTime: 'Lead Time',
+        expectedDelivery: 'Expected Delivery',
+        status: 'Status'
+      }
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -126,6 +141,39 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommended purchase quantities based on forecasted demand and your budget',
+    budget: 'Budget',
+    allocated: 'Allocated',
+    remaining: 'Remaining',
+    leadTime: 'Lead Time',
+    days: '{days} days',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    success: 'Order {orderNumber} submitted',
+    viewOrders: 'View orders',
+    noItems: 'No items fit within the current budget',
+    budgetLabel: 'Restocking budget',
+    errors: {
+      overBudget: 'The order exceeds the budget. Lower the budget or refresh and try again.',
+      invalid: 'The order is invalid. Refresh the page and try again.',
+      generic: 'Failed to place the order. Please try again.',
+      load: 'Failed to load demand forecasts.'
+    },
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      need: 'Forecast Need',
+      quantity: 'Qty to Order',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
     }
   },
 
