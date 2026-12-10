@@ -1,4 +1,10 @@
 export default {
+  // Theme
+  theme: {
+    toggleToDark: 'Switch to dark mode',
+    toggleToLight: 'Switch to light mode'
+  },
+
   // Navigation
   nav: {
     overview: 'Overview',

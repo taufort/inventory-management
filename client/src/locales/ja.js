@@ -1,4 +1,10 @@
 export default {
+  // Theme
+  theme: {
+    toggleToDark: 'ダークモードに切り替え',
+    toggleToLight: 'ライトモードに切り替え'
+  },
+
   // Navigation
   nav: {
     overview: '概要',

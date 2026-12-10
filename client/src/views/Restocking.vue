@@ -273,31 +273,31 @@ export default {
 .budget-label {
   display: block;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 0.75rem;
 }
 
 .budget-label strong {
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-size: 1.125rem;
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #0f172a;
+  accent-color: var(--color-inverse-bg);
 }
 
 .budget-range {
   display: flex;
   justify-content: space-between;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-top: 0.25rem;
 }
 
 .empty-state {
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
   padding: 1.5rem;
 }
 
@@ -308,9 +308,10 @@ export default {
 }
 
 .place-order-btn {
-  background: #0f172a;
-  color: white;
-  border: 1px solid #0f172a;
+  /* Solid dark button in light mode, light button in dark mode */
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
+  border: 1px solid var(--color-inverse-bg);
   border-radius: 6px;
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
@@ -320,29 +321,29 @@ export default {
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-inverse-hover);
 }
 
 .place-order-btn:disabled {
-  background: #e2e8f0;
-  border-color: #e2e8f0;
-  color: #64748b;
+  background: var(--color-fill);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
 .confirmation {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
-  background: #d1fae5;
+  background: var(--badge-success-bg);
   border: 1px solid #10b981;
   border-radius: 6px;
-  color: #065f46;
+  color: var(--badge-success-fg);
   font-size: 0.875rem;
 }
 
 .confirmation a {
   margin-left: 0.75rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 </style>

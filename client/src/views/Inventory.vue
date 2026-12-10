@@ -333,7 +333,7 @@ export default {
 }
 
 .page-header p {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -343,13 +343,13 @@ export default {
   align-items: center;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .card-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text-strong);
   margin: 0;
 }
 
@@ -364,11 +364,11 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #0f172a;
-  background: white;
+  color: var(--color-text-strong);
+  background: var(--color-surface);
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s;
@@ -377,12 +377,12 @@ export default {
 .export-btn svg {
   width: 16px;
   height: 16px;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .export-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #64748b;
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-hover);
 }
 
 .export-btn:focus-visible {
@@ -392,14 +392,14 @@ export default {
 }
 
 .export-btn:disabled {
-  color: #94a3b8;
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  color: var(--color-text-faint);
+  background: var(--color-surface-hover);
+  border-color: var(--color-border);
   cursor: not-allowed;
 }
 
 .export-btn:disabled svg {
-  color: #cbd5e1;
+  color: var(--color-border-strong);
 }
 
 .search-box {
@@ -414,30 +414,30 @@ export default {
   left: 0.75rem;
   width: 18px;
   height: 18px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
   padding: 0.5rem 2.5rem 0.5rem 2.5rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--color-text-strong);
+  background: var(--color-surface-muted);
   transition: all 0.2s;
 }
 
 .search-input:focus {
   outline: none;
   border-color: #3b82f6;
-  background: white;
+  background: var(--color-surface);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .search-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .clear-search {
@@ -450,14 +450,14 @@ export default {
   background: transparent;
   border: none;
   border-radius: 4px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .clear-search:hover {
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--color-fill);
+  color: var(--color-text-muted);
 }
 
 .clear-search svg {
@@ -469,7 +469,7 @@ export default {
 .error {
   padding: 2rem;
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .error {
@@ -482,6 +482,6 @@ export default {
 }
 
 .clickable-row:hover {
-  background: #eff6ff !important;
+  background: var(--color-info-soft) !important;
 }
 </style>
