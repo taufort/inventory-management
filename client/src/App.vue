@@ -30,6 +30,22 @@
           </router-link>
         </nav>
         <LanguageSwitcher />
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="theme === 'dark' ? t('theme.toggleToLight') : t('theme.toggleToDark')"
+          :title="theme === 'dark' ? t('theme.toggleToLight') : t('theme.toggleToDark')"
+          :aria-pressed="theme === 'dark'"
+          @click="toggleTheme"
+        >
+          <svg v-if="theme === 'dark'" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2.5V4.5M10 15.5V17.5M2.5 10H4.5M15.5 10H17.5M4.7 4.7L6.1 6.1M13.9 13.9L15.3 15.3M4.7 15.3L6.1 13.9M13.9 6.1L15.3 4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg v-else width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.5 11.5A6.5 6.5 0 0 1 8.5 3.5A6.5 6.5 0 1 0 16.5 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
           @show-tasks="showTasks = true"
@@ -62,6 +78,7 @@ import { ref, onMounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -80,6 +97,7 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { theme, toggleTheme } = useTheme()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -153,6 +171,8 @@ export default {
 
     return {
       t,
+      theme,
+      toggleTheme,
       showProfileDetails,
       showTasks,
       tasks,
@@ -165,6 +185,125 @@ export default {
 </script>
 
 <style>
+/*
+ * Theme tokens. Light values are the original hardcoded palette.
+ * Dark values: slate surfaces, lighter text, darker tinted badge/soft backgrounds.
+ * Accent/series colors (#3b82f6, #10b981, #f59e0b, #ef4444, #8b5cf6, #667eea gradients,
+ * solid buttons with white text) stay hardcoded in components: they read on both themes.
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;   /* table head, row hover, subtle panels */
+  --color-surface-hover: #f1f5f9;   /* button/list hover, chips */
+  --color-fill: #e2e8f0;            /* progress tracks, disabled, dividers drawn as fills */
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-subtle: #f1f5f9;   /* row separators */
+  --color-border-strong: #cbd5e1;
+  --color-border-hover: #94a3b8;
+  /* Text */
+  --color-text-strong: #0f172a;     /* headings, key figures; also dark-ink series (revenue) */
+  --color-text: #1e293b;
+  --color-text-secondary: #334155;
+  --color-text-label: #475569;
+  --color-text-muted: #64748b;
+  --color-text-faint: #94a3b8;
+  /* Inverse (solid button that flips with the theme) */
+  --color-inverse-bg: #0f172a;
+  --color-inverse-text: #ffffff;
+  --color-inverse-hover: #1e293b;
+  /* Accent as text (blue/red/green/orange text needs a lighter shade on dark) */
+  --color-primary: #2563eb;         /* solid fills with white text, same in both themes */
+  --color-primary-text: #2563eb;
+  --color-danger: #dc2626;          /* solid fills with white text, same in both themes */
+  --color-danger-text: #dc2626;
+  --color-success-text: #059669;
+  --color-warning-text: #ea580c;
+  --color-positive: #16a34a;
+  /* Soft tinted panels and their borders */
+  --color-info-soft: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #a7f3d0;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fed7aa;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-purple-soft: #f5f3ff;
+  /* Badges (bg + fg) */
+  --badge-success-bg: #d1fae5;
+  --badge-success-fg: #065f46;
+  --badge-warning-bg: #fed7aa;
+  --badge-warning-fg: #92400e;
+  --badge-danger-bg: #fecaca;
+  --badge-danger-fg: #991b1b;
+  --badge-info-bg: #dbeafe;
+  --badge-info-fg: #1e40af;
+  --badge-neutral-bg: #e0e7ff;
+  --badge-neutral-fg: #3730a3;
+  /* Lighter badge variant used by Reports (reuses the badge-*-fg for warning/danger text) */
+  --color-success-subtle: #dcfce7;
+  --color-success-subtle-fg: #166534;
+  --color-warning-subtle: #fef3c7;
+  --color-danger-subtle: #fee2e2;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark; /* native inputs, checkboxes, scrollbars */
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-muted: #182236;
+  --color-surface-hover: #273449;
+  --color-fill: #334155;
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --color-border: #334155;
+  --color-border-subtle: #2a374c;
+  --color-border-strong: #475569;
+  --color-border-hover: #64748b;
+  --color-text-strong: #f8fafc;
+  --color-text: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-label: #b4c0d1;
+  --color-text-muted: #94a3b8;
+  --color-text-faint: #8393ab;
+  --color-inverse-bg: #f1f5f9;
+  --color-inverse-text: #0f172a;
+  --color-inverse-hover: #ffffff;
+  --color-primary: #2563eb;
+  --color-primary-text: #60a5fa;
+  --color-danger: #dc2626;
+  --color-danger-text: #f87171;
+  --color-success-text: #34d399;
+  --color-warning-text: #fb923c;
+  --color-positive: #4ade80;
+  --color-info-soft: #172a4a;
+  --color-info-border: #1e3a6e;
+  --color-success-soft: #112a1f;
+  --color-success-border: #1f5a43;
+  --color-warning-soft: #2d2410;
+  --color-warning-border: #6b4416;
+  --color-danger-soft: #2f1a1f;
+  --color-danger-border: #6b2230;
+  --color-purple-soft: #241e3f;
+  --badge-success-bg: #064e3b;
+  --badge-success-fg: #a7f3d0;
+  --badge-warning-bg: #78350f;
+  --badge-warning-fg: #fcd34d;
+  --badge-danger-bg: #7f1d1d;
+  --badge-danger-fg: #fecaca;
+  --badge-info-bg: #1e3a8a;
+  --badge-info-fg: #bfdbfe;
+  --badge-neutral-bg: #312e81;
+  --badge-neutral-fg: #c7d2fe;
+  --color-success-subtle: #14532d;
+  --color-success-subtle-fg: #bbf7d0;
+  --color-warning-subtle: #713f12;
+  --color-danger-subtle: #7f1d1d;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -173,8 +312,8 @@ export default {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--color-bg);
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -186,8 +325,8 @@ body {
 }
 
 .top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   position: sticky;
   top: 0;
@@ -212,6 +351,30 @@ body {
   margin-right: 1rem;
 }
 
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.625rem;
+  margin-right: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--color-text-muted);
+}
+
+.theme-toggle:hover {
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-strong);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .logo {
   display: flex;
   align-items: baseline;
@@ -221,16 +384,16 @@ body {
 .logo h1 {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
 .subtitle {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-weight: 400;
   padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--color-border);
 }
 
 .nav-tabs {
@@ -240,7 +403,7 @@ body {
 
 .nav-tabs a {
   padding: 0.625rem 1.25rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.938rem;
@@ -250,13 +413,13 @@ body {
 }
 
 .nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--color-text-strong);
+  background: var(--color-surface-hover);
 }
 
 .nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--color-primary-text);
+  background: var(--color-info-soft);
 }
 
 .nav-tabs a.active::after {
@@ -266,7 +429,7 @@ body {
   left: 0;
   right: 0;
   height: 2px;
-  background: #2563eb;
+  background: var(--color-primary);
 }
 
 .main-content {
@@ -284,13 +447,13 @@ body {
 .page-header h2 {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   margin-bottom: 0.375rem;
   letter-spacing: -0.025em;
 }
 
 .page-header p {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 
@@ -302,20 +465,20 @@ body {
 }
 
 .stat-card {
-  background: white;
+  background: var(--color-surface);
   padding: 1.25rem;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .stat-label {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -326,31 +489,31 @@ body {
 .stat-value {
   font-size: 2.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--color-warning-text);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--color-success-text);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--color-danger-text);
 }
 
 .stat-card.info .stat-value {
-  color: #2563eb;
+  color: var(--color-primary-text);
 }
 
 .card {
-  background: white;
+  background: var(--color-surface);
   border-radius: 10px;
   padding: 1.25rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   margin-bottom: 1.25rem;
 }
 
@@ -360,13 +523,13 @@ body {
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .card-title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
@@ -380,16 +543,16 @@ table {
 }
 
 thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-label);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -397,8 +560,8 @@ th {
 
 td {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
 }
 
@@ -407,7 +570,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .badge {
@@ -421,66 +584,66 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--badge-info-bg);
+  color: var(--badge-info-fg);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-fg);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--badge-info-bg);
+  color: var(--badge-info-fg);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--badge-danger-fg);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
