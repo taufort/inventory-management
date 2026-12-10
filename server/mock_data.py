@@ -38,5 +38,9 @@ purchase_orders = load_json_file('purchase_orders.json')
 # Submitted restocking orders: kept in memory only, reset on server restart
 restocking_orders = []
 
+# Tasks created through the API: kept in memory only, reset on server restart.
+# The client also shows its own mock tasks; these are added on top.
+tasks = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
