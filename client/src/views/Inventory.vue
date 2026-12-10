@@ -364,11 +364,11 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #0f172a;
-  background: white;
+  color: var(--color-text-strong);
+  background: var(--color-surface);
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s;
@@ -377,12 +377,12 @@ export default {
 .export-btn svg {
   width: 16px;
   height: 16px;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .export-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #64748b;
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-hover);
 }
 
 .export-btn:focus-visible {
@@ -392,14 +392,14 @@ export default {
 }
 
 .export-btn:disabled {
-  color: #94a3b8;
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  color: var(--color-text-faint);
+  background: var(--color-surface-hover);
+  border-color: var(--color-border);
   cursor: not-allowed;
 }
 
 .export-btn:disabled svg {
-  color: #cbd5e1;
+  color: var(--color-border-strong);
 }
 
 .search-box {
